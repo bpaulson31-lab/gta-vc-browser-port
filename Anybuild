@@ -1,12 +1,26 @@
 load("//anybuild/tools:python.bzl", "python_build", "python_config", "python_serve")
 
+# The application lives in this subdirectory of the repository.
+# Anybuild reads this top-level marker when resolving the app source root.
+app_subdir = "game-engine"
+
 config = python_config(
     schema = 1,
     app_subdir = "game-engine",
     python_main_file = "server.py",
     python_version = "3.13",
+    python_framework = "fastapi",
+    python_server = "uvicorn",
+    python_extra_dependencies = [
+        "fastapi",
+        "httpx",
+        "uvicorn",
+        "brotli",
+        "python-multipart",
+        "aiofiles",
+    ],
     commands = {
-        "start": "python /app/game-engine/server.py --port 8080",
+        "start": "python server.py --port $PORT",
     },
 )
 
