@@ -4,7 +4,7 @@ import tempfile
 import shutil
 import brotli
 from fastapi import Request
-from fastapi.responses import StreamingResponse, FileResponse
+from fastapi.responses import StreamingResponse, FileResponse, Response
 from starlette.background import BackgroundTask
 
 def _get_file_headers(local_path: str) -> dict:
@@ -94,11 +94,29 @@ async def proxy_and_cache(request: Request, url: str, local_path: str = None, di
     client_accepts_br = _client_accepts_brotli(request)
     need_decompress = is_br_file and not client_accepts_br
     
-    client = httpx.AsyncClient(timeout=None)
+    # Bound connection setup, but allow large game-data downloads to stream
+    # for as long as needed once the upstream has started responding.
+    client = httpx.AsyncClient(
+        timeout=httpx.Timeout(connect=20.0, read=None, write=20.0, pool=20.0)
+    )
     headers = {k: v for k, v in request.headers.items() if k.lower() not in ["host", "content-length", "accept-encoding"]}
-    
+
     req = client.build_request(request.method, url, headers=headers)
-    r = await client.send(req, stream=True)
+    try:
+        r = await client.send(req, stream=True)
+    except httpx.HTTPError as exc:
+        await client.aclose()
+        error_type = type(exc).__name__
+        print(f"Asset proxy failed ({error_type}) for {url}: {exc}")
+        return Response(
+            content=f"Upstream game asset host is unavailable ({error_type}). Check the configured VCSKY_URL / VCBR_URL or PACKED_URL.",
+            status_code=502,
+            media_type="text/plain",
+            headers={
+                "Cross-Origin-Opener-Policy": "same-origin",
+                "Cross-Origin-Embedder-Policy": "require-corp",
+            },
+        )
     
     excluded_headers = {"transfer-encoding", "connection", "keep-alive", "upgrade", "content-security-policy"}
     response_headers = {k: v for k, v in r.headers.items() if k.lower() not in excluded_headers}
