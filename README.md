@@ -81,3 +81,11 @@ Default image runs with sane defaults. To override (custom port, auth, local ass
 ## License and credit
 
 Backend is MIT, originally by [DOS Zone](https://dos.zone) and [@Lolendor](https://github.com/Lolendor). See [game-engine/LICENSE](./game-engine/LICENSE). Not affiliated with Rockstar Games.
+
+## Required game data
+
+This repository contains the browser engine and server, but it does **not** include Rockstar's proprietary Vice City game assets. The browser game needs the data and WebAssembly files served from the archive paths `vcsky/` and `vcbr/`.
+
+To use your own authorized game-data archive on Wasmer, add an environment variable named `PACKED_URL` in the Wasmer app settings. Its value must be a direct, reachable download URL for an archive in this project's packed format. The server reads `PACKED_URL` when it starts. Without a valid archive, the old default DOS Zone asset endpoints return 404 and the game cannot start.
+
+Do not use an archive unless you have the rights to use and host its contents.
