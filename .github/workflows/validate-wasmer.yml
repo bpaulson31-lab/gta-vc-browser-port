@@ -1,0 +1,56 @@
+name: Validate Wasmer Build Artifact
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Anybuild"
+      - "main.py"
+      - "requirements.txt"
+      - "game-engine/**"
+      - ".github/workflows/validate-wasmer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-wasmer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Wasmer CLI
+        run: |
+          curl https://get.wasmer.io -sSfL | sh
+          echo "$HOME/.wasmer/bin" >> "$GITHUB_PATH"
+
+      - name: Install Anybuild
+        run: |
+          curl -fsSL https://anybuild.run/install | sh
+          echo "$HOME/.anybuild/bin" >> "$GITHUB_PATH"
+
+      - name: Build with the Wasmer runner and verify its manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$HOME/.anybuild/env"
+          export PATH="$HOME/.wasmer/bin:$PATH"
+
+          wasmer --version
+          anybuild --version
+          anybuild build . --runner=wasmer
+
+          test -s .anybuild/wasmer/wasmer.toml
+          test -s .anybuild/wasmer/app.yaml
+          grep -q 'name = "start"' .anybuild/wasmer/wasmer.toml
+          echo "PASS: Wasmer manifest, app configuration, and start command exist."
+
+      - name: Upload generated Wasmer artifact for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasmer-build-artifact
+          path: .anybuild/wasmer/
+          if-no-files-found: warn
