@@ -28,7 +28,7 @@ parser.add_argument("--vcsky_url", type=str, default="https://cdn.dos.zone/vcsky
 parser.add_argument("--vcbr_url", type=str, default="https://br.cdn.dos.zone/vcsky/", help="Custom vcbr proxy URL")
 parser.add_argument("--vcsky_cache", action="store_true", help="Cache vcsky files locally. If files are not found in the local directory, they will be downloaded from the specified URL and saved to the local directory.")
 parser.add_argument("--vcbr_cache", action="store_true", help="Cache vcbr files locally. If files are not found in the local directory, they will be downloaded from the specified URL and saved to the local directory.")
-parser.add_argument("--packed", type=str, nargs='?', const='revcdos.bin', default=None,
+parser.add_argument("--packed", type=str, nargs='?', const='revcdos.bin', default=os.environ.get("PACKED_URL") or None,
                     help="Serve vcsky/ and vcbr/ from packed archive. Can be a local file path or URL. "
                          "If URL, downloads to local file if not present. If no value specified, uses 'revcdos.bin'. "
                          "Supports brotli passthrough.")
