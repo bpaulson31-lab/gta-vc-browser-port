@@ -42,6 +42,27 @@ jobs:
           curl -fsSL https://anybuild.run/install | sh
           echo "$HOME/.anybuild/bin" >> "$GITHUB_PATH"
 
+      - name: Validate Python and browser JavaScript syntax
+        run: |
+          set -euo pipefail
+          python -m py_compile main.py game-engine/server.py
+          node --check game-engine/dist/game.js
+          echo "PASS: Python and browser JavaScript syntax checks."
+
+      - name: Probe configured public asset endpoints
+        shell: bash
+        run: |
+          set -u
+          for url in \
+            "https://br.cdn.dos.zone/vcsky/vc-sky-en-v6.wasm.br" \
+            "https://br.cdn.dos.zone/vcsky/vc-sky-en-v6.data.br" \
+            "https://cdn.dos.zone/vcsky/sha256sums.txt" \
+            "https://folder.morgen.qzz.io/revcdos.bin"; do
+            result="$(curl -L --range 0-0 --max-time 20 --silent --show-error \
+              --output /dev/null --write-out '%{http_code}' "$url" 2>/dev/null || true)"
+            echo "Asset endpoint HTTP ${result:-000}: $url"
+          done
+
       - name: Build with the Wasmer runner and verify its manifest
         shell: bash
         run: |
