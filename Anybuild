@@ -6,7 +6,7 @@ config = python_config(
     python_main_file = "server.py",
     python_version = "3.13",
     commands = {
-        "start": "if [ -n \"$PACKED_URL\" ]; then exec python server.py --port $PORT --packed \"$PACKED_URL\"; else exec python server.py --port $PORT; fi",
+        "start": "python server.py --port 8080",
     },
 )
 
