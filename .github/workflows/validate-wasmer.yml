@@ -32,12 +32,6 @@ jobs:
           version: "0.8.15"
           enable-cache: true
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v6
-        with:
-          version: "0.8.15"
-          enable-cache: true
-
       - name: Verify build tools
         run: |
           uv --version
