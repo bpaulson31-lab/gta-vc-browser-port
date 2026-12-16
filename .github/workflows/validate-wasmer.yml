@@ -26,6 +26,12 @@ jobs:
           curl https://get.wasmer.io -sSfL | sh
           echo "$HOME/.wasmer/bin" >> "$GITHUB_PATH"
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.8.15"
+          enable-cache: true
+
       - name: Install Anybuild
         run: |
           curl -fsSL https://anybuild.run/install | sh
