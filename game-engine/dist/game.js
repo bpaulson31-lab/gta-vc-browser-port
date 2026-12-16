@@ -196,7 +196,7 @@ async function loadData() {
     if (!response.ok) {
         throw new Error(
             `Game data request failed: HTTP ${response.status} ${response.statusText} at ${data_content}. ` +
-            `The Vice City data archive is missing or its asset host is unavailable.`
+            `No usable Vice City game data was found. Set PACKED_URL in Wasmer to a reachable archive you are authorized to use, containing the vcsky/ and vcbr/ folders.`
         );
     }
     if (!response.body) {
@@ -356,7 +356,7 @@ async function loadGame(data) {
         try {
             const response = await fetch(wasmUrl);
             if (!response.ok) {
-                throw new Error(`WASM engine request failed: HTTP ${response.status} ${response.statusText} at ${wasmUrl}`);
+                throw new Error(`WASM engine request failed: HTTP ${response.status} ${response.statusText} at ${wasmUrl}. Check that PACKED_URL points to an archive you are authorized to use and that contains the vcbr/ folder.`);
             }
             const wasm = await response.arrayBuffer();
             const module = await WebAssembly.instantiate(wasm, info);
