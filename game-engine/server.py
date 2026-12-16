@@ -4,6 +4,11 @@ import asyncio
 import argparse
 import hashlib
 from typing import Optional
+
+# Anchor relative paths (dist/, caches, packed archives) to this file,
+# not to whichever directory the deployment runner happens to use.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(BASE_DIR)
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
