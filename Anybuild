@@ -6,7 +6,7 @@ config = python_config(
     python_main_file = "server.py",
     python_version = "3.13",
     commands = {
-        "start": "python server.py --port 8080",
+        "start": "python /app/game-engine/server.py --port 8080",
     },
 )
 
