@@ -1,0 +1,15 @@
+load("//anybuild/tools:python.bzl", "python_build", "python_config", "python_serve")
+
+config = python_config(
+    schema = 1,
+    app_subdir = "game-engine",
+    python_main_file = "server.py",
+    python_version = "3.13",
+    commands = {
+        "start": "if [ -n \"$PACKED_URL\" ]; then exec python server.py --port $PORT --packed \"$PACKED_URL\"; else exec python server.py --port $PORT; fi",
+    },
+)
+
+build = python_build(config)
+
+python_serve(config, build, name = "gta-vc-browser-port")
