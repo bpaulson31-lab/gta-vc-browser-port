@@ -193,6 +193,15 @@ async function loadData() {
         console.error('Failed to open cache:', e);
     }
     const response = await fetch(data_content);
+    if (!response.ok) {
+        throw new Error(
+            `Game data request failed: HTTP ${response.status} ${response.statusText} at ${data_content}. ` +
+            `The Vice City data archive is missing or its asset host is unavailable.`
+        );
+    }
+    if (!response.body) {
+        throw new Error(`Game data response has no body: ${data_content}`);
+    }
 
     const reader = response.body.getReader();
     let receivedLength = 0;
@@ -247,7 +256,17 @@ async function startGame(e) {
     }
     if (loaderContainer) loaderContainer.style.display = "flex";
 
-    const dataBuffer = await loadData();
+    let dataBuffer;
+    try {
+        dataBuffer = await loadData();
+    } catch (error) {
+        console.error("[Vice City loader] Game data failed to load:", error);
+        if (spinnerElement) spinnerElement.hidden = true;
+        if (progressElement) progressElement.hidden = true;
+        const message = error instanceof Error ? error.message : String(error);
+        setStatus(`Unable to load Vice City game data. ${message}`);
+        return;
+    }
     if (spinnerElement) spinnerElement.hidden = true;
     setStatus("");
     if (intro) { try { intro.pause(); } catch (_) {} }
@@ -333,9 +352,22 @@ async function loadGame(data) {
         info,
         receiveInstance,
     ) => {
-        const wasm = await (await fetch(wasm_content ? wasm_content : "index.wasm")).arrayBuffer();
-        const module = await WebAssembly.instantiate(wasm, info);
-        return receiveInstance(module.instance, module);
+        const wasmUrl = wasm_content ? wasm_content : "index.wasm";
+        try {
+            const response = await fetch(wasmUrl);
+            if (!response.ok) {
+                throw new Error(`WASM engine request failed: HTTP ${response.status} ${response.statusText} at ${wasmUrl}`);
+            }
+            const wasm = await response.arrayBuffer();
+            const module = await WebAssembly.instantiate(wasm, info);
+            return receiveInstance(module.instance, module);
+        } catch (error) {
+            console.error("[Vice City loader] WASM engine failed to load:", error);
+            const message = error instanceof Error ? error.message : String(error);
+            Module.setStatus(`Unable to load the Vice City WASM engine. ${message}`);
+            if (spinnerElement) spinnerElement.hidden = true;
+            throw error;
+        }
     };
     window.onerror = (message) => {
         Module.setStatus(`Error: ${message}`);
